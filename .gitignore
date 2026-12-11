@@ -1,0 +1,45 @@
+# Secrets / local configuration
+.env
+.env.*
+*.token
+hf_token*
+
+# Generated artifacts (never commit models, images or archives)
+*.glb
+*.gltf
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.tgz
+*.tar.gz
+*.onnx
+*.safetensors
+
+# Caches, logs and state
+.cache/
+cache/
+logs/
+*.log
+state.json
+*.part
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+uv.lock.bak
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "trellis2-colab-mcp"
+version = "0.1.0"
+description = "MCP server that turns images into .glb 3D models with microsoft/TRELLIS.2-4B on a Google Colab GPU, with local commercial-clean background removal."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "trellis2-colab-mcp contributors" }]
+keywords = ["mcp", "trellis", "trellis2", "image-to-3d", "glb", "colab", "birefnet"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
+dependencies = [
+    "mcp>=1.20,<2",
+    "pydantic>=2.7,<3",
+    "anyio>=4",
+    "onnxruntime>=1.20",
+    "numpy>=1.26",
+    "pillow>=10.0",
+    "huggingface_hub>=0.30",
+    "platformdirs>=4.0",
+]
+
+[project.scripts]
+trellis2-colab-mcp = "trellis2_colab_mcp.server:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/trellis2_colab_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/trellis2_colab_mcp", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not e2e' -p no:cacheprovider"
+markers = [
+    "e2e: real Google Colab run that consumes compute units (manual only: pytest -m e2e)",
+]
