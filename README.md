@@ -62,7 +62,8 @@ kernel only orchestrates (setup, job hand-off, status, watchdog) and never impor
 Measured on an L4 (December 2026): first setup without a cache **≈ 17–18 min** (environment ≈ 1 min,
 CUDA compiler ≈ 0.5 min, extension build ≈ 12 min, weights + model load ≈ 4 min); each generation
 (texture 2048, ~120k triangles) **≈ 4 min**. A full session with one model cost ≈ 0.8 compute units.
-The [extension cache](#speed-up-prebuilt-extension-cache-optional) removes the compiler and build steps.
+With the [extension cache](#speed-up-prebuilt-extension-cache-optional) the compiler and build steps are
+skipped and setup takes **≈ 6 min** (measured on L4).
 
 ---
 
@@ -183,8 +184,9 @@ A fresh Colab VM has to compile TRELLIS.2's CUDA extensions from source, which c
 4. Later sessions on the same GPU architecture restore them: no CUDA compiler download and no
    compilation (`session_info.restored_from_cache: true`). The key depends only on the pinned runtime,
    the GPU architecture and the TRELLIS.2 ref, **not** on Colab's preinstalled torch/CUDA, so Colab
-   image updates do not invalidate it. Expected setup with a cache: the environment (≈ 1 min) plus the
-   weight download and model load (≈ 4 min); this has not been measured yet.
+   image updates do not invalidate it. Measured on an L4 (December 2026): setup with the cache
+   **≈ 6.3 min** instead of ≈ 17 min (restore ≈ 15 s, environment ≈ 1 min, weights ≈ 0.5 min, model
+   load ≈ 4 min). The first upload adds ≈ 1.3 min (≈ 370 MB stored in your repo).
 
 You can set `TRELLIS2_CACHE_AUTO_UPLOAD=false` afterwards and use a read token.
 
@@ -304,7 +306,7 @@ process and the idle watchdog).
    - `HF_TOKEN=hf_xxx uvx trellis2-colab-mcp --doctor` で事前チェック
 2. **MCP 設定**: 上記の `mcpServers` 例に `HF_TOKEN` を設定（必要なら `TRELLIS2_ALLOWED_DIR` で読み書き範囲を制限、`TRELLIS2_COLAB_CLI` に `which colab` の結果を指定）。
 3. **使い方**: `trellis2_start_session` → `trellis2_status` で `ready` を待つ → `trellis2_generate`（seed 等を変えてリテイク可）→ **最後に必ず `trellis2_stop_session`**（`verified_zero_sessions: true` を確認）。
-4. **高速化（任意）**: 自分の HF リポジトリを `TRELLIS2_CACHE_REPO` に設定し、初回だけ `TRELLIS2_CACHE_AUTO_UPLOAD=true`（write トークン）でビルド済み拡張を保存すると、次回以降はソースビルドを省略できます。
+4. **高速化（任意）**: 自分の HF リポジトリを `TRELLIS2_CACHE_REPO` に設定し、初回だけ `TRELLIS2_CACHE_AUTO_UPLOAD=true`（write トークン）でビルド済み拡張を保存すると、次回以降はソースビルドを省略できます（L4 実測：セットアップ約 17 分 → 約 6 分）。
 5. **所要時間の目安（L4・2026-12 実測）**: キャッシュなしの初回セットアップ約 17〜18 分、1 体の生成約 4 分。VM 上では Colab 既存の環境を使わず、固定した環境（Python 3.12 / torch 2.8 / CUDA 12.8）を作って動かすため、Colab の更新の影響を受けにくい作りです。
 6. **課金の安全装置**: 明示停止＋0 台検証、VM 側の無操作ウォッチドッグ（既定 20 分で自動解放）、MCP サーバー終了時の自動停止と `state.json` による取り残し検知、の多重ガード。心配なときは `colab sessions` / `colab stop --all` / `colab usage` で手動確認できます。
 7. **ライセンス**: 本体は MIT。背景除去は MIT の BiRefNet（ONNX）をローカル実行し、非商用ライセンス（CC BY-NC 4.0）の `briaai/RMBG-2.0` は Colab 側・ローカル側ともに一切ロードしません。
